@@ -11,6 +11,10 @@ jobs:
   sync-labels:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      issues: write
+
     steps:
     - name: Checkout
       uses: actions/checkout@v7
@@ -19,7 +23,7 @@ jobs:
       uses: crazy-max/ghaction-github-labeler@v7
       with:
         github-token: ${{ secrets.GITHUB_TOKEN }}
-        yaml-file: .github/labels.yaml
+        files: .github/labels.yaml
         skip-delete: false
         dry-run: false
         # exclude: |
