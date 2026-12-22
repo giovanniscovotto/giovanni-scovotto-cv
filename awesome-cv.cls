@@ -24,6 +24,14 @@
 \ProvidesClass{awesome-cv}[2017/02/05 v1.6.1 Awesome Curriculum Vitae Class]
 \NeedsTeXFormat{LaTeX2e}
 
+% LuaLaTeX is required for the font renderer and the \directlua code used below.
+\RequirePackage{iftex}
+\ifluatex\else
+  \ClassError{awesome-cv}{LuaLaTeX is required}
+    {Run latexmk from the repository root, or select LuaLaTeX in your editor.}
+  \expandafter\endinput
+\fi
+
 
 %-------------------------------------------------------------------------------
 %                Class options
@@ -59,8 +67,6 @@
 \RequirePackage{fancyhdr}
 % Needed to manage colors
 \RequirePackage{xcolor}
-% Needed to use \ifxetex-\else-\fi statement
-\RequirePackage{ifxetex}
 % Needed to use \if-\then-\else statement
 \RequirePackage{xifthen}
 % Needed to strip chars from telephone number
@@ -76,10 +82,21 @@
 % Needed to manage math fonts
 \RequirePackage{unicode-math}
 % Needed to use icons from font-awesome
+% (icons extract as a space instead of an emoji or a name like GITHUB-SQUARE)
+\directlua{
+  luatexbase.add_to_callback("luaotfload.patch_font", function(f)
+    if (f.psname or f.name or ""):find("Awesome") then
+      for _, c in pairs(f.characters) do c.tounicode = "0020" end
+    end
+  end, "awesome-cv.icons")
+}
 \RequirePackage{fontawesome6}
-\RequirePackage{accsupp}
+% Node keeps the typed codepoints in the text layer; HarfBuzz (upstream default)
+% extracts "-" as U+2010 and spaces as U+00A0, which breaks keyword matching.
+% No fi/ff/ffi ligatures either: some text extractors drop or split them.
 \defaultfontfeatures{
-  Renderer=HarfBuzz,
+  Renderer=Node,
+  Ligatures={TeX,NoCommon},
 }
 
 \setmainfont{SourceSans3}[
@@ -90,7 +107,8 @@
   BoldFont=*-Bold,
   BoldItalicFont=*-BoldItalic,
   FontFace={l}{n}{Font=*-Light},
-  FontFace={l}{it}{Font=*-LightItalic}
+  FontFace={l}{it}{Font=*-LightItalic},
+  FontFace={sb}{n}{Font=*-SemiBold}
 ]
 \setsansfont{SourceSans3}[
   Path=fonts/static/,
@@ -100,7 +118,8 @@
   BoldFont=*-Bold,
   BoldItalicFont=*-BoldItalic,
   FontFace={l}{n}{Font=*-Light},
-  FontFace={l}{it}{Font=*-LightItalic}
+  FontFace={l}{it}{Font=*-LightItalic},
+  FontFace={sb}{n}{Font=*-SemiBold}
 ]
 \newfontfamily\headerfontfamily{Satoshi}[
   Path=fonts/static/,
@@ -112,6 +131,32 @@
   FontFace={l}{n}{Font=*-Light},
   FontFace={l}{it}{Font=*-LightItalic}
 ]
+
+% TeX leaves gaps between words but writes no space characters, and some text
+% extractors then run words together. Put a zero-advance space glyph in each gap.
+\directlua{
+  local function add_spaces(head)
+    local last
+    for n in node.traverse(head) do
+      if n.id == node.id("glyph") then
+        last = n
+      elseif n.id == node.id("hlist") or n.id == node.id("vlist") then
+        if n.head then n.head = add_spaces(n.head) end
+      elseif last and n.id == node.id("glue") and (n.subtype == 13 or n.subtype == 14) then
+        local fnt = font.getfont(last.font)
+        if fnt and fnt.characters[32] then
+          local space, back = node.copy(last), node.new("kern", 1)
+          space.char, space.xoffset, space.yoffset, space.components = 32, 0, 0, nil
+          back.kern = -space.width
+          head = node.insert_before(head, n, space)
+          head = node.insert_before(head, n, back)
+        end
+      end
+    end
+    return head
+  end
+  luatexbase.add_to_callback("pre_shipout_filter", add_spaces, "awesome-cv.spaces")
+}
 
 % Needed for the photo ID
 \RequirePackage[skins]{tcolorbox}
@@ -161,7 +206,7 @@
 \definecolor{black}{HTML}{000000}
 \definecolor{darkgray}{HTML}{333333}
 \definecolor{gray}{HTML}{5D5D5D}
-\definecolor{lightgray}{HTML}{999999}
+\definecolor{lightgray}{HTML}{6B6B6B} % upstream 999999 is too faint in print
 % Basic colors
 \definecolor{green}{HTML}{C2E15F}
 \definecolor{orange}{HTML}{FDA333}
@@ -206,11 +251,11 @@
 % For fundamental structures
 \newcommand*{\headerfirstnamestyle}[1]{{\fontsize{22pt}{1em}\headerfontlight\color{text} #1}}
 \newcommand*{\headerlastnamestyle}[1]{{\fontsize{22pt}{1em}\headerfont\bfseries\color{text} #1}}
-\newcommand*{\headerpositionstyle}[1]{{\fontsize{7.6pt}{1em}\bodyfont\scshape\color{awesome} #1}}
-\newcommand*{\headeraddressstyle}[1]{{\fontsize{8pt}{1em}\headerfont\itshape\color{lighttext} #1}}
-\newcommand*{\headersocialstyle}[1]{{\fontsize{6.8pt}{1em}\headerfont\color{text} #1}}
+\newcommand*{\headerpositionstyle}[1]{{\fontsize{10pt}{1em}\bodyfont\color{awesome} #1}}
+\newcommand*{\headeraddressstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
+\newcommand*{\headersocialstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{text} #1}}
 \newcommand*{\headerquotestyle}[1]{{\fontsize{9pt}{1em}\bodyfont\itshape\color{darktext} #1}}
-\newcommand*{\footerstyle}[1]{{\fontsize{8pt}{1em}\footerfont\scshape\color{lighttext} #1}}
+\newcommand*{\footerstyle}[1]{{\fontsize{8pt}{1em}\footerfont\color{lighttext} #1}}
 \newcommand*{\sectionstyleface}[1]{{\fontsize{16pt}{1em}\bodyfont\bfseries #1}}
 \newcommand*{\sectionstyle}[1]{%
   \def\@acvSectionTmp{#1}
@@ -219,19 +264,19 @@
       \color{awesome}\sectionstyleface{\acvSectionStringAwesome%
       \color{text}{\acvSectionStringPlain}}}%
       {\color{text}\sectionstyleface{\@acvSectionTmp}}}
-\newcommand*{\subsectionstyle}[1]{{\fontsize{12pt}{1em}\bodyfont\scshape\textcolor{text}{#1}}}
-\newcommand*{\paragraphstyle}{\fontsize{9pt}{1em}\bodyfontlight\upshape\color{text}}
+\newcommand*{\subsectionstyle}[1]{{\fontsize{12pt}{1em}\bodyfont\textcolor{text}{#1}}}
+\newcommand*{\paragraphstyle}{\fontsize{9pt}{\acvBodyLeading}\bodyfont\color{text}}
 
 % For elements of entry
-\newcommand*{\entrytitlestyle}[1]{{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
-\newcommand*{\entrypositionstyle}[1]{{\fontsize{8pt}{1em}\bodyfont\scshape\color{graytext} #1}}
-\newcommand*{\entrydatestyle}[1]{{\fontsize{8pt}{1em}\bodyfontlight\slshape\color{graytext} #1}}
-\newcommand*{\entrylocationstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\slshape\color{awesome} #1}}
-\newcommand*{\descriptionstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\upshape\color{text} #1}}
+\newcommand*{\entrytitlestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{darktext} #1}}
+\newcommand*{\entrypositionstyle}[1]{{\fontsize{10.5pt}{1em}\bodyfont\bfseries\color{text} #1}}
+\newcommand*{\entrydatestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{text} #1}}
+\newcommand*{\entrylocationstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{awesome} #1}}
+\newcommand*{\descriptionstyle}[1]{{\fontsize{9pt}{\acvBodyLeading}\bodyfont\color{text} #1\par}}
 
 % For elements of subentry
 \newcommand*{\subentrytitlestyle}[1]{{\fontsize{8pt}{1em}\bodyfont\mdseries\color{graytext} #1}}
-\newcommand*{\subentrypositionstyle}[1]{{\fontsize{7pt}{1em}\bodyfont\scshape\color{graytext} #1}}
+\newcommand*{\subentrypositionstyle}[1]{{\fontsize{7pt}{1em}\bodyfont\color{graytext} #1}}
 \newcommand*{\subentrydatestyle}[1]{{\fontsize{7pt}{1em}\bodyfontlight\slshape\color{graytext} #1}}
 \newcommand*{\subentrylocationstyle}[1]{{\fontsize{7pt}{1em}\bodyfontlight\slshape\color{awesome} #1}}
 \newcommand*{\subdescriptionstyle}[1]{{\fontsize{8pt}{1em}\bodyfontlight\upshape\color{text} #1}}
@@ -243,8 +288,8 @@
 \newcommand*{\honorlocationstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\slshape\color{awesome} #1}}
 
 % For elements of skill
-\newcommand*{\skilltypestyle}[1]{{\fontsize{10pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
-\newcommand*{\skillsetstyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\color{text} #1}}
+\newcommand*{\skilltypestyle}[1]{{\fontsize{9pt}{\acvBodyLeading}\bodyfont\bfseries\color{text} #1:}}
+\newcommand*{\skillsetstyle}[1]{{\fontsize{9pt}{\acvBodyLeading}\bodyfont\color{text} #1}}
 
 % For elements of the cover letter
 \newcommand*{\lettersectionstyleface}[1]{{\fontsize{14pt}{1em}\bodyfont\bfseries #1}}
@@ -255,7 +300,7 @@
       \color{awesome}\sectionstyleface{\acvLetterSectionStringAwesome%
       \color{text}{\acvLetterSectionStringPlain}}}%
       {\color{text}\lettersectionstyleface{\@acvLetterSectionTmp}}}
-\newcommand*{\recipientaddressstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\scshape\color{graytext} #1}}
+\newcommand*{\recipientaddressstyle}[1]{{\fontsize{9pt}{1em}\bodyfont\color{graytext} #1}}
 \newcommand*{\recipienttitlestyle}[1]{{\fontsize{11pt}{1em}\bodyfont\bfseries\color{darktext} #1}}
 \newcommand*{\lettertitlestyle}[1]{{\fontsize{10pt}{1em}\bodyfontlight\bfseries\color{darktext} \underline{#1}}}
 \newcommand*{\letterdatestyle}[1]{{\fontsize{9pt}{1em}\bodyfontlight\slshape\color{graytext} #1}}
@@ -479,14 +524,16 @@
 \newcommand{\acvHeaderAfterPositionSkip}{.4mm}
 \newcommand{\acvHeaderAfterAddressSkip}{-.5mm}
 \newcommand{\acvHeaderIconSep}{\space}
-\newcommand{\acvHeaderSocialSep}{\BeginAccSupp{ActualText={}}\quad\textbar\quad\EndAccSupp{}}
+\newcommand{\acvHeaderSocialSep}{\enskip\textbar\enskip}
 \newcommand{\acvHeaderAfterSocialSkip}{3mm}
 \newcommand{\acvHeaderAfterQuoteSkip}{5mm}
 
 % Vertical spacing: every gap in the CV is set here, sections use none of their own
-\newcommand{\acvSectionTopSkip}{3mm}        % above each section title
+\newcommand{\acvSectionTopSkip}{2.9mm}      % above each section title
 \newcommand{\acvSectionContentTopSkip}{1.5mm} % between a section rule and its content
-\newcommand{\acvEntrySkip}{1mm}             % between consecutive entries
+\newcommand{\acvEntrySkip}{1.5mm}           % between consecutive entries
+\newcommand{\acvEntryLeading}{12.4pt}       % line spacing of the role and company lines
+\newcommand{\acvBodyLeading}{11.4pt}        % line spacing of bullets, summary and skills
 \setlength{\parskip}{0pt}
 % No hyphenation: justified bullets stretch instead of splitting words
 \hyphenpenalty=10000
@@ -509,11 +556,8 @@
 % Use to execute conditional statements by checking empty string
 \newcommand*{\ifempty}[3]{\ifthenelse{\isempty{#1}}{#2}{#3}}
 
-\newcommand{\faAlt}[3]{%
-  \BeginAccSupp{ActualText={#1}}%
-    \mbox{#2\acvHeaderIconSep#3}%
-  \EndAccSupp{}%
-}
+% Usage: \faAlt{<unused>}{<icon>}{<text>}
+\newcommand{\faAlt}[3]{\mbox{#2\acvHeaderIconSep#3}}
 
 %-------------------------------------------------------------------------------
 %                Commands for elements of CV structure
@@ -590,7 +634,7 @@
         {}%
         {%
           \ifbool{isstart}{\setbool{isstart}{false}}{\acvHeaderSocialSep}%
-          \href{https://github.com/\@github}{\faAlt{GitHub: @\@github}{\faSquareGithub}{\@github}}%
+          \href{https://github.com/\@github}{\faAlt{GitHub: @\@github}{\faSquareGithub}{github.com/\@github}}%
         }%
       \ifthenelse{\isundefined{\@gitlab}}%
         {}%
@@ -614,7 +658,7 @@
         {}%
         {%
           \ifbool{isstart}{\setbool{isstart}{false}}{\acvHeaderSocialSep}%
-          \href{https://www.linkedin.com/in/\@linkedin}{\faAlt{LinkedIn: /in/\@linkedin}{\faLinkedin}{\@linkedin}}%
+          \href{https://www.linkedin.com/in/\@linkedin}{\faAlt{LinkedIn: /in/\@linkedin}{\faLinkedin}{linkedin.com/in/\@linkedin}}%
         }%
       \ifthenelse{\isundefined{\@orcid}}%
         {}%
@@ -752,19 +796,14 @@
 }
 % Define an entry of cv information
 % Usage: \cventry{<position>}{<title>}{<location>}{<date>}{<description>}
+% Plain lines rather than a tabular, so text extracts in reading order:
+% position, date, title, location, description
 \newcommand*{\cventry}[5]{%
   \par\addvspace{\acvEntrySkip}%
-  \setlength\tabcolsep{0pt}%
-  \setlength{\extrarowheight}{0pt}%
-  \noindent\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} L{\textwidth - 4.5cm} R{4.5cm}}
-    \ifempty{#2#3}
-      {\entrypositionstyle{#1} & \entrydatestyle{#4} \\}
-      {\entrytitlestyle{#2} & \entrylocationstyle{#3} \\
-      \entrypositionstyle{#1} & \entrydatestyle{#4} \\}
-    \ifstrempty{#5}
-      {}
-      {\multicolumn{2}{L{\textwidth}}{\descriptionstyle{#5}} \\}
-  \end{tabular*}%
+  {\baselineskip=\acvEntryLeading
+  \noindent\entrypositionstyle{#1}\hfill\entrydatestyle{#4}\par\nobreak
+  \ifstrempty{#2#3}{}{\noindent\entrytitlestyle{#2}\hfill\entrylocationstyle{#3}\par\nobreak}}%
+  \ifstrempty{#5}{}{\descriptionstyle{#5}}%
 }
 
 % Define an environment for cvsubentry
@@ -810,33 +849,22 @@
 }
 
 % Define an environment for cvskill
-\newenvironment{cvskills}{%
-  \par
-    % rows spaced like body text lines rather than the taller default table rows
-    \renewcommand{\arraystretch}{0.85}%
-    \setlength\tabcolsep{1ex}%
-    \setlength{\extrarowheight}{0pt}%
-    \noindent\tabularx{\textwidth}{@{}l>{\raggedright\let\newline\\\arraybackslash\hspace{0pt}}X@{}}
-}{%
-\endtabularx\par
-}
+% Plain lines rather than a table: extractors read a table column by column and
+% separate the categories from their skills
+\newenvironment{cvskills}{\par}{\par}
 
 % Define a line of cv information(skill)
 % Usage: \cvskill{<type>}{<skillset>}
 \newcommand*{\cvskill}[2]{%
-  \skilltypestyle{#1} & \leavevmode\skillsetstyle{#2} \\
+  {\fontsize{9pt}{\acvBodyLeading}\selectfont
+  \noindent\hangindent=2ex\skilltypestyle{#1} \skillsetstyle{#2}\par}%
 }
 
 % Define an environment for cvitems(for cventry)
 \newenvironment{cvitems}{%
-  \vspace{-4.0mm}
-  \begin{justify}
-  \begin{itemize}[leftmargin=2ex, nosep, noitemsep]
-    \setlength{\parskip}{0pt}
-    \renewcommand{\labelitemi}{\bullet}
+  \begin{itemize}[leftmargin=2ex, nosep, label=\textbullet]
 }{%
   \end{itemize}
-  \end{justify}
 }
 
 

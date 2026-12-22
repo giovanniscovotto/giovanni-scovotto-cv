@@ -1,11 +1,10 @@
-%!TEX TS-program = xelatex
+%!TEX TS-program = lualatex
 %!TEX encoding = UTF-8 Unicode
 %-------------------------------------------------------------------------------
 % CONFIGURATIONS
 %-------------------------------------------------------------------------------
 \documentclass[11pt, a4paper]{awesome-cv}
 \geometry{left=1.2cm, top=.8cm, right=1.2cm, bottom=.8cm, footskip=.5cm}
-\fontdir[fonts/]
 
 \colorlet{awesome}{awesome-darkemerald}
 \setbool{acvSectionColorHighlight}{false}
@@ -14,7 +13,7 @@
 %	PERSONAL INFORMATION
 %-------------------------------------------------------------------------------
 \name{Giovanni}{Scovotto}
-\position{M.Sc. Computer Science \& Engineering Student{\enskip\cdotp\enskip}Cybersecurity Specialization}
+\position{M.Sc. Computer Science \& Engineering Student \textperiodcentered{} Cybersecurity Specialization}
 \address{Copenhagen, Denmark}
 
 \mobile{(+39) 3757710604}
@@ -22,10 +21,17 @@
 \linkedin{giovanni-scovotto} 
 \github{giovanniscovotto} 
 
+\hypersetup{
+  pdftitle={Giovanni Scovotto - CV},
+  pdfauthor={Giovanni Scovotto},
+  pdflang={en},
+  pdfsubject={M.Sc. Computer Science and Engineering Student, Cybersecurity Specialization}
+}
+
 %-------------------------------------------------------------------------------
 \begin{document}
 
-\newcommand{\softbold}[1]{{\fontseries{m}\selectfont\color{darktext} #1}}
+\newcommand{\softbold}[1]{{\fontseries{sb}\selectfont #1}}
 
 \makecvheader[C]
 
