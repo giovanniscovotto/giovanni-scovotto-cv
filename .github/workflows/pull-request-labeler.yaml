@@ -7,6 +7,11 @@ jobs:
   label-pr:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+
     steps:
     - name: Add Labels for PR
       uses: actions/labeler@v7
