@@ -1,7 +1,7 @@
-.PHONY: all clean
+.PHONY: all check clean
 
-# The compiler (Awesome CV prefers xelatex)
-CC = xelatex
+# The compiler (Awesome CV requires lualatex)
+CC = lualatex -interaction=nonstopmode -halt-on-error -file-line-error
 
 # Directories and files
 OUT_DIR = CVs
@@ -22,9 +22,13 @@ TARGET = $(OUT_DIR)/$(TARGET_NAME).pdf
 all: $(TARGET)
 
 # How to build the target
-$(TARGET): $(MAIN_TEX) $(RESUME_SRCS)
+$(TARGET): $(MAIN_TEX) $(RESUME_SRCS) awesome-cv.cls
 	@mkdir -p $(OUT_DIR)
 	$(CC) -output-directory=$(OUT_DIR) -jobname=$(TARGET_NAME) $(MAIN_TEX)
+
+# One page, readable text layer (needs: pip install pypdf)
+check: $(TARGET)
+	python check_pdf.py $(TARGET)
 
 # Clean up generated files (useful for local testing, though less needed on ephemeral GitHub runners)
 clean:

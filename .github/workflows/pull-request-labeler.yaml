@@ -7,16 +7,21 @@ jobs:
   label-pr:
     runs-on: ubuntu-latest
 
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+
     steps:
     - name: Add Labels for PR
-      uses: actions/labeler@v7
+      uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13  # v7.0.0
       with:
         repo-token: "${{ secrets.GITHUB_TOKEN }}"
         configuration-path: .github/labeler.yaml
         sync-labels: true
 
     - name: Add PR Size Labels for PR
-      uses: codelytv/pr-size-labeler@v1
+      uses: codelytv/pr-size-labeler@5b0747c95a6291730db70b5137b9512ea2110d26  # v1
       with:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         xs_label: 'size/XS'
