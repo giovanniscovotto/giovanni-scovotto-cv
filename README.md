@@ -16,12 +16,12 @@ You can always find the most up-to-date, compiled PDF here:
 
 Whenever I push a new commit to the `main` branch, a custom GitHub Actions workflow is triggered:
 
-1. **Build:** The workflow spins up a lightweight environment and compiles the `.tex` file into a PDF using XeLaTeX.
+1. **Build:** The workflow spins up a lightweight environment and compiles the `.tex` file into a PDF using LuaLaTeX. It then checks that the CV is one page and that its text layer is readable by ATS parsers (`check_pdf.py`).
 2. **Release:** It automatically generates a new GitHub Release containing the compiled PDF, tagged with the current date and time for version control.
 3. **Cloud Deployment:** A Python script authenticates via a Google Cloud Service Account and pushes the new PDF to Google Drive. It specifically *updates* the existing file ID rather than creating a new one, ensuring the public permalink never breaks.
 4. **Notification:** Finally, it sends an HTML-formatted confirmation email to my inbox with the deployment details and quick links.
 
 ## 🛠️ Built with
-* **LaTeX (XeLaTeX)** for typesetting.
+* **LaTeX (LuaLaTeX)** for typesetting.
 * **GitHub Actions** for CI/CD automation.
 * **Python (google-api-python-client)** for the Drive integration.

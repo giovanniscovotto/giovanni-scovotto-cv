@@ -37,9 +37,20 @@ jobs:
       uses: xu-cheng/latex-action@v4
       with:
         root_file: resume.tex
-        compiler: xelatex
+        compiler: lualatex
         # Inseriamo il nome file salvato precedentemente
-        args: -jobname=${{ steps.prep.outputs.FILE_NAME }} -output-directory=CVs
+        args: -interaction=nonstopmode -halt-on-error -file-line-error -jobname=${{ steps.prep.outputs.FILE_NAME }} -output-directory=CVs
+
+    # 3. Una sola pagina e testo leggibile dagli ATS, altrimenti niente release
+    - name: Set up Python
+      uses: actions/setup-python@v7
+      with:
+        python-version: '3.10'
+
+    - name: Check page count and text layer
+      run: |
+        pip install pypdf
+        python check_pdf.py CVs/*.pdf
 
     - name: Upload Artifact
       uses: actions/upload-artifact@v7
