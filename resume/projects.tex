@@ -10,27 +10,40 @@
 
 %---------------------------------------------------------
   \cventry
-    {Software Developer} % Role
-    {Challenge@PoliTO by Firms: Hitachi Rail -- 1st Place} % Project Title
-    {Politecnico di Torino} % Location
-    {Feb. 2026 -- Jun. 2026} % Date
+    {MCP Authority Audit -- AI Agent Security} % Project Title
+    {Personal Project} % Role
+    {\href{https://github.com/giovanniscovotto/mcp-authority-audit}{\color{awesome}GitHub: mcp-authority-audit}} % Link
+    {Dec. 2026 -- Present} % Date
     {
       \begin{cvitems} % Description(s) bullet points
-        \item {In a team of 6, built a containerized \softbold{microservices platform} (\softbold{Node.js}, \softbold{Python}, \softbold{PostgreSQL}, \softbold{Redis}, \softbold{Docker}) for railway release-readiness checks.}
-        \item {Integrated \softbold{LLM}-powered verification to flag vulnerabilities before release, keeping human sign-off (under NDA).}
+        \item {Built a \softbold{Python} static analyser that flags MCP server tools that may trust the AI model's word on identity or human approval.}
+        \item {Scanned 200 randomly sampled Python servers (\softbold{7,300+ tools}) and wrote a replay harness that catches forged approvals on a test server.}
       \end{cvitems}
     }
 
 %---------------------------------------------------------
   \cventry
-    {Personal Project} % Role
-    {Automated CV Build \& Deployment Pipeline} % Project Title
-    {\href{https://github.com/giovanniscovotto/giovanni-scovotto-cv}{GitHub: giovanni-scovotto-cv}} % Location
-    {Mar. 2026 -- Present} % Date
+    {Hitachi Rail Challenge -- 1st Place} % Project Title
+    {Software Developer, Challenge@PoliTO by Firms (under NDA)} % Role
+    {Turin, Italy} % Location
+    {Feb. 2026 -- Jun. 2026} % Date
     {
       \begin{cvitems} % Description(s) bullet points
-        \item {Built a \softbold{GitHub Actions} pipeline that compiles this CV, publishes every build as a release and uploads it to Google Drive.}
-        \item {Audited its \softbold{Google Cloud service account} and cut its scope from \texttt{drive} to \texttt{drive.file}.}
+        \item {In a team of 6, built a microservices platform for railway release-readiness checks (\softbold{Node.js}, \softbold{Python}, PostgreSQL, Redis, Docker).}
+        \item {Worked on the backend, Docker packaging and an \softbold{LLM check} that flags possible vulnerabilities before mandatory human sign-off.}
+      \end{cvitems}
+    }
+
+%---------------------------------------------------------
+  \cventry
+    {Automated CV Build \& Deployment Pipeline} % Project Title
+    {Personal Project} % Role
+    {\href{https://github.com/giovanniscovotto/giovanni-scovotto-cv}{\color{awesome}GitHub: giovanni-scovotto-cv}} % Link
+    {Feb. 2026 -- Present} % Date
+    {
+      \begin{cvitems} % Description(s) bullet points
+        \item {Built a \softbold{GitHub Actions} pipeline that compiles this CV, checks its page count and text layer, publishes a release and updates Google Drive.}
+        \item {Hardened it: actions pinned to \softbold{commit SHAs}, repo write access for one job only, service account cut from full Drive access to \texttt{drive.file}.}
       \end{cvitems}
     }
 

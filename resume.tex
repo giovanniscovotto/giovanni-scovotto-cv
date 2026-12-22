@@ -1,11 +1,10 @@
-%!TEX TS-program = xelatex
+%!TEX TS-program = lualatex
 %!TEX encoding = UTF-8 Unicode
 %-------------------------------------------------------------------------------
 % CONFIGURATIONS
 %-------------------------------------------------------------------------------
 \documentclass[11pt, a4paper]{awesome-cv}
 \geometry{left=1.2cm, top=.8cm, right=1.2cm, bottom=.8cm, footskip=.5cm}
-\fontdir[fonts/]
 
 \colorlet{awesome}{awesome-darkemerald}
 \setbool{acvSectionColorHighlight}{false}
@@ -14,31 +13,32 @@
 %	PERSONAL INFORMATION
 %-------------------------------------------------------------------------------
 \name{Giovanni}{Scovotto}
-\position{M.Sc. Computer Science \& Engineering Student{\enskip\cdotp\enskip}Cybersecurity Specialization}
-\address{Copenhagen, Denmark}
+\position{Computer Engineer, M.Sc. Cybersecurity Student}
 
 \mobile{(+39) 3757710604}
 \email{giovanni@giovanniscovotto.it}
 \linkedin{giovanni-scovotto} 
 \github{giovanniscovotto} 
 
+\hypersetup{
+  pdftitle={Giovanni Scovotto - CV},
+  pdfauthor={Giovanni Scovotto},
+  pdflang={en},
+  pdfsubject={Computer Engineer, M.Sc. Cybersecurity Student}
+}
+
 %-------------------------------------------------------------------------------
 \begin{document}
 
-\newcommand{\softbold}[1]{{\fontseries{m}\selectfont\color{darktext} #1}}
+\newcommand{\softbold}[1]{{\fontseries{sb}\selectfont #1}}
 
 \makecvheader[C]
-
-\makecvfooter
-  {} % left
-  {} % middle
-  {Updated: \today} %right
 
 %-------------------------------------------------------------------------------
 \input{resume/summary.tex}
 \input{resume/education.tex}
-\input{resume/experience.tex}
 \input{resume/projects.tex}
+\input{resume/experience.tex}
 \input{resume/extracurricular.tex}
 \input{resume/skills.tex}
 
