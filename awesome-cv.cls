@@ -268,10 +268,10 @@
 \newcommand*{\paragraphstyle}{\fontsize{9pt}{\acvBodyLeading}\bodyfont\color{text}}
 
 % For elements of entry
-\newcommand*{\entrytitlestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{darktext} #1}}
+\newcommand*{\entrytitlestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{awesome} #1}}
 \newcommand*{\entrypositionstyle}[1]{{\fontsize{10.5pt}{1em}\bodyfont\bfseries\color{text} #1}}
 \newcommand*{\entrydatestyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{text} #1}}
-\newcommand*{\entrylocationstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{awesome} #1}}
+\newcommand*{\entrylocationstyle}[1]{{\fontsize{9.5pt}{1em}\bodyfont\color{graytext} #1}}
 \newcommand*{\descriptionstyle}[1]{{\fontsize{9pt}{\acvBodyLeading}\bodyfont\color{text} #1\par}}
 
 % For elements of subentry
@@ -520,8 +520,8 @@
 %% Define helper macros a user can change easily
 % Header
 \newcommand{\acvHeaderNameDelim}{\space}
-\newcommand{\acvHeaderAfterNameSkip}{.4mm}
-\newcommand{\acvHeaderAfterPositionSkip}{.4mm}
+\newcommand{\acvHeaderAfterNameSkip}{1.4mm}
+\newcommand{\acvHeaderAfterPositionSkip}{1.6mm}
 \newcommand{\acvHeaderAfterAddressSkip}{-.5mm}
 \newcommand{\acvHeaderIconSep}{\space}
 \newcommand{\acvHeaderSocialSep}{\enskip\textbar\enskip}
@@ -529,11 +529,12 @@
 \newcommand{\acvHeaderAfterQuoteSkip}{5mm}
 
 % Vertical spacing: every gap in the CV is set here, sections use none of their own
-\newcommand{\acvSectionTopSkip}{2.9mm}      % above each section title
+\newcommand{\acvSectionTopSkip}{3.3mm}      % above each section title
 \newcommand{\acvSectionContentTopSkip}{1.5mm} % between a section rule and its content
-\newcommand{\acvEntrySkip}{1.5mm}           % between consecutive entries
-\newcommand{\acvEntryLeading}{12.4pt}       % line spacing of the role and company lines
-\newcommand{\acvBodyLeading}{11.4pt}        % line spacing of bullets, summary and skills
+\newcommand{\acvEntrySkip}{2.1mm}           % between consecutive entries
+\newcommand{\acvSkillSkip}{.6mm}            % between the skills rows
+\newcommand{\acvEntryLeading}{12.8pt}       % line spacing of the role and company lines
+\newcommand{\acvBodyLeading}{12pt}        % line spacing of bullets, summary and skills
 \setlength{\parskip}{0pt}
 % No hyphenation: justified bullets stretch instead of splitting words
 \hyphenpenalty=10000
@@ -634,7 +635,7 @@
         {}%
         {%
           \ifbool{isstart}{\setbool{isstart}{false}}{\acvHeaderSocialSep}%
-          \href{https://github.com/\@github}{\faAlt{GitHub: @\@github}{\faSquareGithub}{github.com/\@github}}%
+          \href{https://github.com/\@github}{\faAlt{GitHub: @\@github}{\faSquareGithub}{\@github}}%
         }%
       \ifthenelse{\isundefined{\@gitlab}}%
         {}%
@@ -658,7 +659,7 @@
         {}%
         {%
           \ifbool{isstart}{\setbool{isstart}{false}}{\acvHeaderSocialSep}%
-          \href{https://www.linkedin.com/in/\@linkedin}{\faAlt{LinkedIn: /in/\@linkedin}{\faLinkedin}{linkedin.com/in/\@linkedin}}%
+          \href{https://www.linkedin.com/in/\@linkedin}{\faAlt{LinkedIn: /in/\@linkedin}{\faLinkedin}{\@linkedin}}%
         }%
       \ifthenelse{\isundefined{\@orcid}}%
         {}%
@@ -767,7 +768,7 @@
 % Usage: \cvsection{<section-title>}
 \newcommand{\cvsection}[1]{%
   \par\addvspace{\acvSectionTopSkip}%
-  {\sectionstyle{#1}{\sectionstyleface{\strut}}\phantomsection\color{sectiondivider}\vhrulefill{0.9pt}\par}%
+  {\sectionstyle{#1}{\sectionstyleface{\strut}}\phantomsection\color{sectiondivider}\hspace{1.5mm}\vhrulefill{0.9pt}\par}%
   \nointerlineskip\addvspace{\acvSectionContentTopSkip}%
 }
 
@@ -856,8 +857,9 @@
 % Define a line of cv information(skill)
 % Usage: \cvskill{<type>}{<skillset>}
 \newcommand*{\cvskill}[2]{%
+  \par\addvspace{\acvSkillSkip}%
   {\fontsize{9pt}{\acvBodyLeading}\selectfont
-  \noindent\hangindent=2ex\skilltypestyle{#1} \skillsetstyle{#2}\par}%
+  \noindent\strut\hangindent=2ex\skilltypestyle{#1} \skillsetstyle{#2}\par}%
 }
 
 % Define an environment for cvitems(for cventry)
