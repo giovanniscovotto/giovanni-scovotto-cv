@@ -5,3 +5,8 @@ updates:
   schedule:
     interval: "daily"
   target-branch: "development"
+- package-ecosystem: "pip"
+  directory: "/.github/requirements"
+  schedule:
+    interval: "weekly"
+  target-branch: "development"
