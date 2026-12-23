@@ -117,7 +117,8 @@ jobs:
         python-version: '3.13'
 
     - name: Install Google API Client
-      run: pip install --require-hashes --only-binary :all: -r .github/requirements/deploy.txt
+      run: |
+        pip install --require-hashes --only-binary :all: -r .github/requirements/deploy.txt
 
     - name: Upload to Google Drive
       env:
