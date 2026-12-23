@@ -629,7 +629,7 @@
         {}%
         {%
           \ifbool{isstart}{\setbool{isstart}{false}}{\acvHeaderSocialSep}%
-          \href{https://\@homepage}{\faAlt{homepage: \@homepage}{\faHouseChimney}{\@homepage}}%
+          \href{https://\@homepage}{\faAlt{homepage: \@homepage}{\faArrowPointer}{\@homepage}}%
         }%
       \ifthenelse{\isundefined{\@github}}%
         {}%
