@@ -529,9 +529,9 @@
 \newcommand{\acvHeaderAfterQuoteSkip}{5mm}
 
 % Vertical spacing: every gap in the CV is set here, sections use none of their own
-\newcommand{\acvSectionTopSkip}{3.3mm}      % above each section title
+\newcommand{\acvSectionTopSkip}{2.8mm}      % above each section title
 \newcommand{\acvSectionContentTopSkip}{1.5mm} % between a section rule and its content
-\newcommand{\acvEntrySkip}{2.1mm}           % between consecutive entries
+\newcommand{\acvEntrySkip}{1.8mm}           % between consecutive entries
 \newcommand{\acvSkillSkip}{.6mm}            % between the skills rows
 \newcommand{\acvEntryLeading}{12.8pt}       % line spacing of the role and company lines
 \newcommand{\acvBodyLeading}{12pt}        % line spacing of bullets, summary and skills

@@ -17,7 +17,8 @@
     {
       \begin{cvitems} % Description(s) bullet points
         \item {Built a \softbold{Python} static analyser for Model Context Protocol (MCP) servers. It flags tools that may let the AI model fake an identity or approval.}
-        \item {Scanned 200 randomly sampled Python servers (\softbold{7,300+ tools}), replayed forged calls on 5 likely cases in containers and confirmed 4.}
+        \item {Scanned 200 random Python servers (\softbold{7,300+ tools}), replayed forged calls on 5 likely cases, confirmed 4; one was fixed after my report.}
+        \item {Ran \softbold{660 trials} with 3 open-weight models: with a self-set \texttt{confirm} flag, 2 of them deleted records without required approval (4 and 5 of 30).}
       \end{cvitems}
     }
 
