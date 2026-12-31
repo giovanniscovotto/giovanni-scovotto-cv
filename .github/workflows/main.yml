@@ -162,7 +162,7 @@ jobs:
         GDRIVE_USER_EMAIL: ${{ secrets.GDRIVE_USER_EMAIL }}
       run: |
         cat << 'EOF' > upload.py
-        import os, json, glob
+        import os, json, glob, hashlib, sys
         from google.oauth2 import service_account
         from googleapiclient.discovery import build
         from googleapiclient.http import MediaFileUpload
@@ -193,13 +193,18 @@ jobs:
 
         media = MediaFileUpload(pdf_path, mimetype='application/pdf', resumable=True)
 
-        if not items:
-            print("Creazione nuovo file su Drive...")
-            file_metadata = {'name': pdf_name, 'parents': [folder_id]}
-            service.files().create(body=file_metadata, media_body=media, fields='id').execute()
-        else:
-            print("Aggiornamento file esistente (mantiene il link!)...")
-            service.files().update(fileId=items[0]['id'], media_body=media).execute()
+        # Un file nuovo avrebbe un altro ID e il sito continuerebbe a leggere il vecchio CV
+        if len(items) != 1:
+            sys.exit(f"Atteso 1 file '{pdf_name}' su Drive, trovati {len(items)}: aggiornamento annullato.")
+
+        print("Aggiornamento file esistente (mantiene il link!)...")
+        updated = service.files().update(fileId=items[0]['id'], media_body=media, fields='md5Checksum').execute()
+
+        # Drive deve avere esattamente il PDF compilato
+        with open(pdf_path, 'rb') as f:
+            if updated.get('md5Checksum') != hashlib.md5(f.read()).hexdigest():
+                sys.exit("Il file su Drive non corrisponde al PDF compilato.")
+        print("Verificato: Drive ha lo stesso PDF.")
         EOF
 
         python upload.py
