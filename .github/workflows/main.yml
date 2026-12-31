@@ -84,7 +84,7 @@ jobs:
         path: CVs
 
     - name: Publish Release (Backup Interno)
-      uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3  # v3.1.0
+      uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5  # v3.1.1
       with:
         tag_name: CV-${{ needs.build.outputs.tag_date }}
         name: "CV - ${{ needs.build.outputs.rel_name }}"
@@ -170,7 +170,7 @@ jobs:
         python upload.py
 
     - name: Invia email di conferma
-      uses: dawidd6/action-send-mail@67ce3558d613188179559c61d3565140cf389968  # v22
+      uses: dawidd6/action-send-mail@23dcd4cda5c371c0d0ce1dc09d65d627bf91018d  # v25
       with:
         server_address: smtp.gmail.com
         server_port: 465
