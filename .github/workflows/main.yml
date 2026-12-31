@@ -6,6 +6,21 @@ on:
     - main
     - development
   pull_request: {}
+  # The private repository with my real CV calls this workflow. Here it only builds the sample
+  workflow_call:
+    inputs:
+      publish:
+        description: Publish pushes to main as a release and on Google Drive
+        type: boolean
+        default: false
+    secrets:
+      GDRIVE_CREDENTIALS_DATA: {}
+      GDRIVE_FOLDER_ID: {}
+      GDRIVE_USER_EMAIL: {}
+      MAIL_USERNAME: {}
+      MAIL_PASSWORD: {}
+      MAIL_TO: {}
+      MAIL_FROM: {}
 
 # Read-only by default; only the release job may write to the repository
 permissions:
@@ -23,15 +38,26 @@ jobs:
       tag_date: ${{ steps.release_info.outputs.tag_date }}
 
     steps:
-    - name: Checkout repo
+    - name: Checkout CV
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        persist-credentials: false
+
+    # The checks and pinned packages come from the same commit as this workflow
+    - name: Checkout pipeline files
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+      with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: pipeline
+        persist-credentials: false
 
     # 1. Creiamo la cartella e calcoliamo il nome prima di lanciare il compilatore
     - name: Prepare Folder and Filename
       id: prep
       run: |
         mkdir -p CVs
-        echo "FILE_NAME=Giovanni_Scovotto_CV_$(date +'%d_%m_%Y')" >> $GITHUB_OUTPUT
+        echo "FILE_NAME=${{ inputs.publish && 'Giovanni_Scovotto_CV' || 'Sample_CV' }}_$(date +'%d_%m_%Y')" >> $GITHUB_OUTPUT
 
     # 2. Compiliamo usando le funzioni native dell'Action per i font!
     - name: Compile PDF
@@ -50,19 +76,19 @@ jobs:
 
     - name: Check page count and text layer
       run: |
-        pip install --require-hashes --only-binary :all: -r .github/requirements/check.txt
-        python check_pdf.py CVs/*.pdf
+        pip install --require-hashes --only-binary :all: -r pipeline/.github/requirements/check.txt
+        python pipeline/check_pdf.py CVs/*.pdf
 
     # The upload only runs on main, so load its packages here to catch problems earlier
     - name: Check Drive packages
       run: |
-        pip install --require-hashes --only-binary :all: -r .github/requirements/deploy.txt
+        pip install --require-hashes --only-binary :all: -r pipeline/.github/requirements/deploy.txt
         python -c "from google.oauth2 import service_account; from googleapiclient.discovery import build; build('drive', 'v3', developerKey='test')"
 
     - name: Upload Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
       with:
-        name: Giovanni-CV-PDF
+        name: CV-PDF
         path: CVs/*.pdf
 
     - name: Generate Release Info
@@ -76,7 +102,7 @@ jobs:
   # ==========================================
   release:
     needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: inputs.publish && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     permissions:
@@ -86,7 +112,7 @@ jobs:
     - name: Download Artifact
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with:
-        name: Giovanni-CV-PDF
+        name: CV-PDF
         path: CVs
 
     - name: Publish Release (Backup Interno)
@@ -101,20 +127,23 @@ jobs:
   # ==========================================
   deploy-to-drive:
     needs: [build, release]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: inputs.publish && github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
-    # Only needed for the pinned package list
-    - name: Checkout repo
+    # The checks and pinned packages come from the same commit as this workflow
+    - name: Checkout pipeline files
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
       with:
+        repository: ${{ job.workflow_repository }}
+        ref: ${{ job.workflow_sha }}
+        path: pipeline
         persist-credentials: false
 
     - name: Download Artifact
       uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
       with:
-        name: Giovanni-CV-PDF
+        name: CV-PDF
         path: CVs
 
     - name: Set up Python
@@ -124,7 +153,7 @@ jobs:
 
     - name: Install Google API Client
       run: |
-        pip install --require-hashes --only-binary :all: -r .github/requirements/deploy.txt
+        pip install --require-hashes --only-binary :all: -r pipeline/.github/requirements/deploy.txt
 
     - name: Upload to Google Drive
       env:

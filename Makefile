@@ -13,7 +13,7 @@ RESUME_SRCS = $(shell find $(RESUME_DIR) -name '*.tex')
 
 # Get current date in DD_MM_YYYY format using the Unix date command
 DATE := $(shell date +%d_%m_%Y)
-TARGET_NAME = Giovanni_Scovotto_CV_$(DATE)
+TARGET_NAME = Sample_CV_$(DATE)
 
 # The final output file path
 TARGET = $(OUT_DIR)/$(TARGET_NAME).pdf

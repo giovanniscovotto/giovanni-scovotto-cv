@@ -1,0 +1,35 @@
+%!TEX TS-program = lualatex
+%!TEX encoding = UTF-8 Unicode
+% Sample CV of an invented person. My real one is in a private repository.
+\documentclass[11pt, a4paper]{awesome-cv}
+\geometry{left=1.2cm, top=.8cm, right=1.2cm, bottom=.8cm, footskip=.5cm}
+
+\colorlet{awesome}{awesome-darkemerald}
+\setbool{acvSectionColorHighlight}{false}
+
+\name{Sample}{Person}
+\position{Invented Engineer, Fictional M.Sc. Student}
+
+\email{sample.person@example.com}
+\homepage{example.com}
+
+\hypersetup{
+  pdftitle={Sample Person - CV},
+  pdfauthor={Sample Person},
+  pdflang={en},
+  pdfsubject={Sample CV for testing the pipeline}
+}
+
+\begin{document}
+
+\newcommand{\softbold}[1]{{\fontseries{sb}\selectfont #1}}
+
+\makecvheader[C]
+
+\input{resume/summary.tex}
+\input{resume/education.tex}
+\input{resume/projects.tex}
+\input{resume/experience.tex}
+\input{resume/skills.tex}
+
+\end{document}

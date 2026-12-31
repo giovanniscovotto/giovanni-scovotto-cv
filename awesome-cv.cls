@@ -121,7 +121,8 @@
   FontFace={l}{it}{Font=*-LightItalic},
   FontFace={sb}{n}{Font=*-SemiBold}
 ]
-\newfontfamily\headerfontfamily{Satoshi}[
+% My real CV uses Satoshi here, but its licence does not allow sharing the font files
+\newfontfamily\headerfontfamily{SourceSans3}[
   Path=fonts/static/,
   Extension=.ttf,
   UprightFont=*-Regular,
