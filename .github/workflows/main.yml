@@ -46,12 +46,18 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
-        python-version: '3.13'
+        python-version: '3.15'
 
     - name: Check page count and text layer
       run: |
         pip install --require-hashes --only-binary :all: -r .github/requirements/check.txt
         python check_pdf.py CVs/*.pdf
+
+    # The upload only runs on main, so load its packages here to catch problems earlier
+    - name: Check Drive packages
+      run: |
+        pip install --require-hashes --only-binary :all: -r .github/requirements/deploy.txt
+        python -c "from google.oauth2 import service_account; from googleapiclient.discovery import build; build('drive', 'v3', developerKey='test')"
 
     - name: Upload Artifact
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
@@ -114,7 +120,7 @@ jobs:
     - name: Set up Python
       uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
       with:
-        python-version: '3.13'
+        python-version: '3.15'
 
     - name: Install Google API Client
       run: |
